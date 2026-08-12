@@ -241,6 +241,10 @@
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
 
+        // Load Player Ship Image (TestEgg.png)
+        const playerImg = new Image();
+        playerImg.src = 'image/TestEgg.png';
+
         // Internal rendering resolution (R-Type arcade aspect ratio 384x256 scaled up)
         const GAME_WIDTH = 512;
         const GAME_HEIGHT = 320;
@@ -302,13 +306,13 @@
         let stageScroll = 0;
         const STAGE_MAX_SCROLL = 2400; // Boss spawns at end of scroll
 
-        // Player R-9a Arrowhead
+        // Player R-9a Arrowhead / TestEgg Ship
         class Player {
             constructor() {
                 this.x = 50;
                 this.y = GAME_HEIGHT / 2;
-                this.w = 26;
-                this.h = 14;
+                this.w = 34;
+                this.h = 30;
                 this.speed = 2.5;
                 this.charge = 0;
                 this.maxCharge = 100;
@@ -388,37 +392,27 @@
                 ctx.save();
                 ctx.translate(this.x, this.y);
 
-                // Cockpit & Main Hull
-                ctx.fillStyle = '#e2e8f0'; // White/Light grey body
-                ctx.beginPath();
-                ctx.moveTo(14, 0);
-                ctx.lineTo(-10, -7);
-                ctx.lineTo(-12, 7);
-                ctx.closePath();
-                ctx.fill();
-
-                // Blue Canopy
-                ctx.fillStyle = '#06b6d4';
-                ctx.beginPath();
-                ctx.ellipse(2, -2, 6, 3, Math.PI / 6, 0, Math.PI * 2);
-                ctx.fill();
-
-                // Red/Orange Trim Lines
-                ctx.strokeStyle = '#f97316';
-                ctx.lineWidth = 2;
-                ctx.beginPath();
-                ctx.moveTo(-8, -4);
-                ctx.lineTo(4, -1);
-                ctx.stroke();
-
-                // Thruster Flame
+                // Thruster Flame Effect behind ship (left side)
                 ctx.fillStyle = (Math.random() > 0.5) ? '#ef4444' : '#f59e0b';
                 ctx.beginPath();
-                ctx.moveTo(-12, -4);
-                ctx.lineTo(-18 - Math.random() * 8, 0);
-                ctx.lineTo(-12, 4);
+                ctx.moveTo(-16, 2);
+                ctx.lineTo(-24 - Math.random() * 8, 6);
+                ctx.lineTo(-16, 10);
                 ctx.closePath();
                 ctx.fill();
+
+                if (playerImg.complete && playerImg.naturalWidth > 0) {
+                    ctx.drawImage(playerImg, -this.w / 2, -this.h / 2, this.w, this.h);
+                } else {
+                    // Fallback Cockpit & Main Hull
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.beginPath();
+                    ctx.moveTo(14, 0);
+                    ctx.lineTo(-10, -7);
+                    ctx.lineTo(-12, 7);
+                    ctx.closePath();
+                    ctx.fill();
+                }
 
                 ctx.restore();
 
@@ -429,7 +423,7 @@
                     ctx.shadowColor = '#3b82f6';
                     ctx.fillStyle = this.charge >= 80 ? '#c084fc' : '#60a5fa';
                     ctx.beginPath();
-                    ctx.arc(this.x + 16, this.y, (this.charge / this.maxCharge) * 8, 0, Math.PI * 2);
+                    ctx.arc(this.x + 18, this.y, (this.charge / this.maxCharge) * 8, 0, Math.PI * 2);
                     ctx.fill();
                     ctx.restore();
                 }
