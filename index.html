@@ -639,10 +639,39 @@
         class StageEnvironment {
             constructor() {
                 this.offset = 0;
+                this.stars = [];
+                this.initStars();
+            }
+
+            initStars() {
+                const starColors = ['#ffffff', '#bae6fd', '#e9d5ff', '#cff4fc', '#fef08a', '#93c5fd'];
+                this.stars = [];
+                for (let i = 0; i < 120; i++) {
+                    const speedMult = 0.2 + Math.random() * 0.8;
+                    this.stars.push({
+                        x: Math.random() * GAME_WIDTH,
+                        y: Math.random() * GAME_HEIGHT,
+                        size: speedMult > 0.75 ? (Math.random() < 0.5 ? 2 : 2.5) : (speedMult > 0.4 ? 1.5 : 1),
+                        speed: speedMult * 1.5,
+                        color: starColors[Math.floor(Math.random() * starColors.length)],
+                        baseAlpha: 0.3 + Math.random() * 0.7,
+                        twinkleSpeed: 0.02 + Math.random() * 0.05,
+                        phase: Math.random() * Math.PI * 2
+                    });
+                }
             }
 
             update(speed) {
                 this.offset += speed;
+                const starScrollSpeed = speed > 0 ? speed : 0.5;
+                for (let star of this.stars) {
+                    star.x -= star.speed * starScrollSpeed;
+                    if (star.x < -5) {
+                        star.x = GAME_WIDTH + Math.random() * 10;
+                        star.y = Math.random() * GAME_HEIGHT;
+                    }
+                    star.phase += star.twinkleSpeed;
+                }
             }
 
             // Calculates ceiling height at given screen X coordinate
@@ -664,9 +693,25 @@
             }
 
             draw() {
-                // Background deep bio-cave grid / ribs
-                ctx.fillStyle = '#0f051d';
+                // Background deep space background
+                ctx.fillStyle = '#05020a';
                 ctx.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
+
+                // Draw scrolling starfield with parallax depth and twinkling
+                for (let star of this.stars) {
+                    ctx.save();
+                    const alpha = Math.max(0.15, Math.min(1, star.baseAlpha + Math.sin(star.phase) * 0.3));
+                    ctx.globalAlpha = alpha;
+                    ctx.fillStyle = star.color;
+
+                    if (star.size >= 2) {
+                        ctx.shadowBlur = 4;
+                        ctx.shadowColor = star.color;
+                    }
+
+                    ctx.fillRect(star.x, star.y, star.size, star.size);
+                    ctx.restore();
+                }
 
                 // Pulsating Bio-ribs
                 ctx.strokeStyle = '#2e1065';
@@ -1192,10 +1237,11 @@
 
         function gameLoop() {
             // Update Logic
+            const currentScrollSpeed = (gameState === 'PLAYING') ? (boss.active ? 0 : 0.8) : 0;
+            env.update(currentScrollSpeed);
+
             if (gameState === 'PLAYING') {
-                const scrollSpeed = boss.active ? 0 : 0.8;
-                stageScroll += scrollSpeed;
-                env.update(scrollSpeed);
+                stageScroll += currentScrollSpeed;
 
                 player.update();
                 force.update(player);
